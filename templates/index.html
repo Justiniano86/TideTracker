@@ -6,6 +6,18 @@
 </head>
 <body>
     <h1>🌊TideTracker🌊</h1>
-    <p>My humble project is live!</p>
+    
+    <h2>Stored Tide Measurements</h2>
+
+    <ul>
+        {% for tide in tides %}
+            <li>
+                {{ tide[1] }} —
+                {{ tide[2] }} m —
+                {{ tide[3] }}
+            </li>
+        {% endfor %}
+    </ul>
+    
 </body>
 </html>

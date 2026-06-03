@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect
 import psycopg2
 import re
+import requests
 
 app = Flask(__name__)
 
@@ -52,6 +53,20 @@ def add_tide():
     cur.close()
 
     return redirect("/")
+
+@app.route("/fetch")                                #endpoint 3: hent json-data
+def fetch_data():
+
+    response = requests.get(
+        "https://api.open-meteo.com/v1/forecast?latitude=55.6761&longitude=12.5683&current=temperature_2m"
+    )
+
+    data = response.json()
+
+    return {
+        "current_time": data["current"]["time"],
+        "current_temperature": data["current"]["temperature_2m"]
+    }
 
 if __name__ == "__main__":
     app.run(debug=True)

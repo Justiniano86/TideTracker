@@ -15,37 +15,43 @@ conn = psycopg2.connect(
 def home():
     cur = conn.cursor()
 
-    cur.execute("SELECT * FROM tides;")
-
+    cur.execute("SELECT * FROM tides;")             #ingen data pt fordi gammelt table slettet
     tides = cur.fetchall()
+
+    cur.execute("SELECT * FROM temperatures;")      
+    temperatures = cur.fetchall()
 
     cur.close()
 
-    return render_template("index.html", tides=tides)
+    return render_template(
+        "index.html", 
+        tides=tides,                                #viser vandstand
+        temperatures=temperatures                   #viser temperatur
+    )
 
 @app.route("/add", methods=["POST"])                #endpoint 2: henter data
 def add_tide():
     location = request.form["location"]
-    tide_height = request.form["tide_height"]
+    water_level = request.form["water_level"]
 
     pattern = r"^[A-Za-zÆØÅæøå\s]{2,50}$"           #regex for location
 
     if not re.match(pattern, location):
         return "Invalid location"
     
-    height_pattern = r"^\d+(\.\d+)?$"               #regex for vandstand
+    level_pattern = r"^-?\d+(\.\d+)?$"               #regex for vandstand
 
-    if not re.match(height_pattern, tide_height):
+    if not re.match(level_pattern, water_level):
         return "Invalid tide height"
 
     cur = conn.cursor()
 
     cur.execute(
         """
-        INSERT INTO tides (location, tide_height, measurement_time)
+        INSERT INTO tides (location, water_level_cm, tide_time)
         VALUES (%s, %s, NOW())
         """,
-        (location, tide_height)
+        (location, water_level)
     )
 
     conn.commit()
@@ -84,10 +90,10 @@ def fetch_and_store():
 
     cur.execute(
         """
-        INSERT INTO tides (location, tide_height, measurement_time)
+        INSERT INTO temperatures (location, temperature, measurement_time)
         VALUES (%s, %s, %s)
         """,
-        ("Copenhagen", current_temperature, current_time)           #gemmer temp på tidevands plads :/
+        ("Copenhagen", current_temperature, current_time)           #gemmer nu temp i eget table :/
     )
 
     conn.commit()

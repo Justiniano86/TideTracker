@@ -13,20 +13,32 @@
         <label>Location:</label>
         <input type="text" name="location">
 
-        <label>Tide Height:</label>
-        <input type="number" step="0.1" name="tide_height">
+        <label>Water level (cm):</label>
+        <input type="number" step="0.1" name="water_level">
 
         <button type="submit">Add Tide</button>
     </form>
     
-    <h2>Stored Tide Measurements</h2>
+    <h2>Stored water levels</h2>
 
     <ul>
         {% for tide in tides %}
             <li>
                 {{ tide[1] }} —
-                {{ tide[2] }} m —
+                {{ tide[2] }} cm —
                 {{ tide[3] }}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h2>Stored temperatures</h2>
+
+    <ul>
+        {% for temperature in temperatures %}
+            <li>
+                {{ temperature[1] }} —
+                {{ temperature[2] }} °C —
+                {{ temperature[3] }}
             </li>
         {% endfor %}
     </ul>

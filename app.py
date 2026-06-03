@@ -68,5 +68,33 @@ def fetch_data():
         "current_temperature": data["current"]["temperature_2m"]
     }
 
+@app.route("/fetch-and-store")                      #endpoint 4: hent og gem data
+def fetch_and_store():
+
+    response = requests.get(
+        "https://api.open-meteo.com/v1/forecast?latitude=55.6761&longitude=12.5683&current=temperature_2m"
+    )
+
+    data = response.json()
+
+    current_time = data["current"]["time"]
+    current_temperature = data["current"]["temperature_2m"]
+
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        INSERT INTO tides (location, tide_height, measurement_time)
+        VALUES (%s, %s, %s)
+        """,
+        ("Copenhagen", current_temperature, current_time)           #gemmer temp på tidevands plads :/
+    )
+
+    conn.commit()
+
+    cur.close()
+
+    return redirect("/")
+
 if __name__ == "__main__":
     app.run(debug=True)

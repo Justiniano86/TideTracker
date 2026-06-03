@@ -6,6 +6,18 @@
 </head>
 <body>
     <h1>🌊TideTracker🌊</h1>
+
+    <h2>Add Tide Measurement</h2>
+
+    <form method="POST" action="/add">
+        <label>Location:</label>
+        <input type="text" name="location">
+
+        <label>Tide Height:</label>
+        <input type="number" step="0.1" name="tide_height">
+
+        <button type="submit">Add Tide</button>
+    </form>
     
     <h2>Stored Tide Measurements</h2>
 
@@ -18,6 +30,6 @@
             </li>
         {% endfor %}
     </ul>
-    
+
 </body>
 </html>

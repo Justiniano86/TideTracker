@@ -18,20 +18,16 @@
 
         <button type="submit">Add Tide</button>
     </form>
-    
-    <h2>Stored water levels</h2>
 
-    <ul>
-        {% for tide in tides %}
-            <li>
-                {{ tide[1] }} —
-                {{ tide[2] }} cm —
-                {{ tide[3] }}
-            </li>
-        {% endfor %}
-    </ul>
+    <h2>Current Tide Prediction</h2>
 
-    <h2>Stored temperatures</h2>
+        <p>
+        {{ closest_tide[1] }} —
+        {{ closest_tide[2] }} cm —
+        {{ closest_tide[3] }}
+        </p>
+
+    <h2>Latest temperatures</h2>
 
     <ul>
         {% for temperature in temperatures %}

@@ -16,8 +16,15 @@ conn = psycopg2.connect(
 def home():
     cur = conn.cursor()
 
-    cur.execute("SELECT * FROM tides;")             #ingen data pt fordi gammelt table slettet
-    tides = cur.fetchall()
+    cur.execute(
+        """
+        SELECT * FROM tides
+        ORDER BY ABS(EXTRACT(EPOCH FROM (tide_time - NOW())))
+        LIMIT 1;
+        """
+    )
+
+    closest_tide = cur.fetchone()
 
     cur.execute("SELECT * FROM temperatures;")      
     temperatures = cur.fetchall()
@@ -26,7 +33,7 @@ def home():
 
     return render_template(
         "index.html", 
-        tides=tides,                                #viser vandstand
+        closest_tide=closest_tide,                  #viser vandstand tættest på nu (tid)
         temperatures=temperatures                   #viser temperatur
     )
 
@@ -106,15 +113,8 @@ def fetch_and_store():
 @app.route("/parse-and-store")                      #endpoint 5: parse og gem
 def parse_and_store():
 
-    raw_data = """                                  
-    202601010132	-10.1
-    202601010736	6.7
-    202601011335	-11.1
-    202601012015	13.1
-    202601020211	-9.6
-    202601020806	6.9
-    202601021419	-11.4
-    """
+    with open("copenhagen_tides_2026.txt", "r") as file:
+        raw_data = file.read()
 
     lines = raw_data.strip().split("\n")            #de første par linjer i dmi data
 

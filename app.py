@@ -103,33 +103,47 @@ def fetch_and_store():
 
     return redirect("/")
 
-@app.route("/parse-and-store")                      #endpoint 5: parse (data fra dmi) og gem
+@app.route("/parse-and-store")                      #endpoint 5: parse og gem
 def parse_and_store():
 
-    line = "202601010132\t-10.1"                    #første linje fra 2026-tabellen
+    raw_data = """                                  
+    202601010132	-10.1
+    202601010736	6.7
+    202601011335	-11.1
+    202601012015	13.1
+    202601020211	-9.6
+    202601020806	6.9
+    202601021419	-11.4
+    """
+
+    lines = raw_data.strip().split("\n")            #de første par linjer i dmi data
 
     pattern = r"(\d{12})\s+(-?\d+\.\d+)"
 
-    match = re.match(pattern, line)
-
-    if not match:
-        return "No match"
-
-    timestamp_str = match.group(1)
-    water_level = float(match.group(2))
-
-    tide_time = datetime.strptime(timestamp_str, "%Y%m%d%H%M")
-
     cur = conn.cursor()
 
-    cur.execute(
-        """
-        INSERT INTO tides
-        (location, water_level_cm, tide_time)
-        VALUES (%s, %s, %s)
-        """,
-        ("Copenhagen Harbor", water_level, tide_time)
-    )
+    for line in lines:
+        line = line.strip()
+        match = re.match(pattern, line)
+
+        if match:
+
+            timestamp_str = match.group(1)
+            water_level = float(match.group(2))
+
+            tide_time = datetime.strptime(
+                timestamp_str,
+                "%Y%m%d%H%M"
+            )
+
+            cur.execute(
+                """
+                INSERT INTO tides
+                (location, water_level_cm, tide_time)
+                VALUES (%s, %s, %s)
+                """,
+                ("Copenhagen Harbor", water_level, tide_time)
+            )
 
     conn.commit()
 

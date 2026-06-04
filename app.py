@@ -19,7 +19,7 @@ def home():
     cur.execute(
         """
         SELECT * FROM tides
-        WHERE tide_time >= NOW()
+        WHERE tide_time >= NOW() AT TIME ZONE 'Europe/Copenhagen'
         ORDER BY tide_time ASC
         LIMIT 2;
         """
@@ -29,6 +29,13 @@ def home():
 
     current_tide = upcoming_tides[0]
     next_tide = upcoming_tides[1]
+
+    time_until = next_tide[3] - datetime.now()
+
+    total_seconds = int(time_until.total_seconds())
+
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
 
     if next_tide[2] > current_tide[2]:
         tide_trend = "The tide is rising 🌊"
@@ -45,7 +52,9 @@ def home():
         current_tide=current_tide,
         next_tide=next_tide,
         tide_trend=tide_trend,
-        temperatures=temperatures
+        temperatures=temperatures,
+        hours=hours,
+        minutes=minutes
     )
 
 @app.route("/add", methods=["POST"])                #endpoint 2: henter data
@@ -68,7 +77,7 @@ def add_tide():
     cur.execute(
         """
         INSERT INTO tides (location, water_level_cm, tide_time)
-        VALUES (%s, %s, NOW())
+        VALUES (%s, %s, NOW() )
         """,
         (location, water_level)
     )
@@ -152,6 +161,7 @@ def parse_and_store():
                 INSERT INTO tides
                 (location, water_level_cm, tide_time)
                 VALUES (%s, %s, %s)
+                ON CONFLICT (tide_time) DO NOTHING
                 """,
                 ("Copenhagen Harbor", water_level, tide_time)
             )

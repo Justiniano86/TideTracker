@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect
 import psycopg2
 import re
 import requests
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -94,6 +95,40 @@ def fetch_and_store():
         VALUES (%s, %s, %s)
         """,
         ("Copenhagen", current_temperature, current_time)           #gemmer nu temp i eget table :/
+    )
+
+    conn.commit()
+
+    cur.close()
+
+    return redirect("/")
+
+@app.route("/parse-and-store")                      #endpoint 5: parse (data fra dmi) og gem
+def parse_and_store():
+
+    line = "202601010132\t-10.1"                    #første linje fra 2026-tabellen
+
+    pattern = r"(\d{12})\s+(-?\d+\.\d+)"
+
+    match = re.match(pattern, line)
+
+    if not match:
+        return "No match"
+
+    timestamp_str = match.group(1)
+    water_level = float(match.group(2))
+
+    tide_time = datetime.strptime(timestamp_str, "%Y%m%d%H%M")
+
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        INSERT INTO tides
+        (location, water_level_cm, tide_time)
+        VALUES (%s, %s, %s)
+        """,
+        ("Copenhagen Harbor", water_level, tide_time)
     )
 
     conn.commit()

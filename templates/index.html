@@ -3,6 +3,7 @@
 <html>
 <head>
     <title>TideTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
 </head>
 <body>
     <h1>🌊TideTracker🌊</h1>
@@ -22,9 +23,18 @@
     <h2>Current Tide Prediction</h2>
 
         <p>
-        {{ closest_tide[1] }} —
-        {{ closest_tide[2] }} cm —
-        {{ closest_tide[3] }}
+        {{ current_tide[1] }} —
+        {{ current_tide[2] }} cm —
+        {{ current_tide[3] }}
+        </p>
+
+    <p> {{ tide_trend }}</p>
+
+    <h3>Next tide event</h3>
+
+        <p>
+        {{ next_tide[2] }} cm —
+        {{ next_tide[3] }}
         </p>
 
     <h2>Latest temperatures</h2>

@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect
 import psycopg2
 import re
 import requests
-from datetime import datetime
+from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
@@ -19,12 +19,21 @@ def home():
     cur.execute(
         """
         SELECT * FROM tides
-        ORDER BY ABS(EXTRACT(EPOCH FROM (tide_time - NOW())))
-        LIMIT 1;
+        WHERE tide_time >= NOW()
+        ORDER BY tide_time ASC
+        LIMIT 2;
         """
     )
 
-    closest_tide = cur.fetchone()
+    upcoming_tides = cur.fetchall()
+
+    current_tide = upcoming_tides[0]
+    next_tide = upcoming_tides[1]
+
+    if next_tide[2] > current_tide[2]:
+        tide_trend = "The tide is rising 🌊"
+    else:
+        tide_trend = "The tide is falling 🌊"
 
     cur.execute("SELECT * FROM temperatures;")      
     temperatures = cur.fetchall()
@@ -32,9 +41,11 @@ def home():
     cur.close()
 
     return render_template(
-        "index.html", 
-        closest_tide=closest_tide,                  #viser vandstand tættest på nu (tid)
-        temperatures=temperatures                   #viser temperatur
+        "index.html",
+        current_tide=current_tide,
+        next_tide=next_tide,
+        tide_trend=tide_trend,
+        temperatures=temperatures
     )
 
 @app.route("/add", methods=["POST"])                #endpoint 2: henter data

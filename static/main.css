@@ -1,0 +1,36 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eef6ff;
+    color: #003049;
+    margin: 40px;
+}
+
+h1 {
+    font-size: 48px;
+}
+
+h2 {
+    font-size: 32px;
+}
+
+h3 {
+    font-size: 24px;
+}
+
+p {
+    font-size: 24px;
+}
+
+li {
+    font-size: 20px;
+}
+
+button {
+    font-size: 20px;
+    padding: 10px;
+}
+
+input {
+    font-size: 18px;
+    padding: 5px;
+}

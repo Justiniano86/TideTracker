@@ -43,7 +43,7 @@ def home():
     minutes = (total_seconds % 3600) // 60
 
     if next_tide[2] > current_tide[2]:
-        tide_trend = "The tide is rising 🌊"
+        tide_trend = "🌊 The tide is rising"
     else:
         tide_trend = "The tide is falling 🌊"
 

@@ -1,5 +1,6 @@
-Student:    Josephine Justiniano
-KU-id:      pwd201
+Student:        Josephine Justiniano
+KU-id:          pwd201
+Github link:    https://github.com/Justiniano86/TideTracker
 
 
 TideTracker is a small Flask-based web application that displays tide predictions for Danish harbors
